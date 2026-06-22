@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 11</title>
+
+<style>
+
+/* ===== FLOAT BUTTON ===== */
+.fab{
+  position:fixed;
+  right:16px;
+  bottom:90px;
+  z-index:9999;
+}
+.fab-btn{
+  width:48px;
+  height:48px;
+  background:#ff9800;
+  color:#000;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:22px;
+  cursor:pointer;
+  box-shadow:0 4px 10px rgba(0,0,0,.4);
+}
+.fab-menu{
+  position:absolute;
+  bottom:60px;
+  right:0;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  opacity:0;
+  pointer-events:none;
+  transition:.3s;
+}
+.fab-menu.show{
+  opacity:1;
+  pointer-events:auto;
+}
+.fab-item{
+  width:44px;
+  height:44px;
+  background:#2196f3;
+  color:#fff;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:20px;
+  cursor:pointer;
+}
+
+.rainbow-text{
+    font-weight:bold;
+    font-size:15px;
+    text-align:center;
+
+    background: linear-gradient(
+        90deg,
+        red,
+        orange,
+        yellow,
+        green,
+        cyan,
+        blue,
+        violet,
+        red
+    );
+
+    background-size: 400% 100%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+
+    animation: rainbowMove 4s linear infinite;
+}
+
+@keyframes rainbowMove{
+    0%{
+        background-position: 0% 50%;
+    }
+    100%{
+        background-position: 100% 50%;
+    }
+}
+
+.view-box{
+    text-align:center;
+    margin:6px 0;
+}
+
+/* Ẩn tooltip + chặn giữ lâu */
+.view-img{
+    height:16px;
+    width:auto;
+    vertical-align:middle;
+
+    pointer-events:none;   /* 🔥 chặn tooltip */
+    user-select:none;
+    -webkit-user-select:none;
+    -webkit-touch-callout:none; /* Android / iOS */
+}
+
+.to-top{
+    position:fixed;
+    right:16px;
+    bottom:90px;
+    width:44px;
+    height:44px;
+    background:#2196f3;
+    color:#fff;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:22px;
+    cursor:pointer;
+    display:none;
+    z-index:150;
+}
+.to-top.show{display:flex}
+
+body{
+    margin:0;
+    background:#111;
+    color:#fff;
+    font-family:Arial, sans-serif;
+}
+a{text-decoration:none;color:inherit}
+
+/* ===== KHỐI TRÊN ===== */
+.top-box{
+    max-width:900px;
+    margin:20px auto;
+    padding:15px;
+    background:#1c1c1c;
+    border-radius:6px;
+}
+.breadcrumb{font-size:13px;color:#aaa;}
+.title{text-align:center;font-size:22px;margin:10px 0;cursor:pointer;}
+.chapter{text-align:center;font-size:18px;}
+.update{text-align:center;font-size:13px;color:#aaa;margin:8px 0;}
+.tip{
+    background:#cfe9ee;
+    color:#000;
+    padding:10px;
+    border-radius:6px;
+    text-align:center;
+    font-size:14px;
+    margin:10px 0;
+}
+
+/* nút trên */
+.top-nav{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+}
+.top-nav a{
+    padding:8px 14px;
+    border-radius:6px;
+    font-size:14px;
+    cursor:pointer;
+}
+.prev{background:#2196f3;}
+.next{background:#888;}
+
+/* ===== ẢNH ===== */
+img{
+    width:100%;
+    max-width:900px;
+    display:block;
+    margin:0 auto;
+    vertical-align:bottom;
+}
+
+/* ===== BOTTOM BAR ===== */
+.bottom-bar{
+    position:fixed;
+    bottom:-80px;
+    left:0;
+    width:100%;
+    background:#000;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:14px;
+    padding:10px 0;
+    transition:.3s;
+}
+.bottom-bar.show{bottom:0;}
+.bottom-bar a{font-size:22px;}
+.chapter-box{
+    background:#2a2a2a;
+    padding:6px 16px;
+    border-radius:6px;
+    font-size:14px;
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<!-- ===== FLOAT SETTING BUTTON ===== -->
+<div class="fab">
+  <div class="fab-btn" id="fabMain">⚙</div>
+
+  <div class="fab-menu">
+    <div class="fab-item" id="musicBtn">🎵</div>
+    <div class="fab-item" onclick="lenDau()">⬆</div>
+  </div>
+</div>
+
+<audio id="bgMusic" loop>
+  <source src="nhacnen.mp3" type="audio/mpeg">
+</audio>
+
+
+<div class="top-box">
+    <div class="breadcrumb">
+        <a href="https://dichtruyendrop.github.io/DichTruyenDrop/?fbclid=IwT01FWAPttRRleHRuA2FlbQIxMABzcnRjBmFwcF9pZAwzNTA2ODU1MzE3MjgAAR5EtCu0G_W454YNT8TstVBUyWJFHVL00KZs3aVNSNjOtnmJsfaSmOHLTKSzlQ_aem_oULb1L8HsnSoU4P-I6anxQ">Trang Chủ</a> /
+        ​Thiếu Nữ Ma Pháp / Chương 11
+    </div>
+
+    <div class="title" onclick="goStory()">
+        ​Thiếu Nữ Ma Pháp
+    </div>
+
+    <div class="chapter">- Chapter 11 -</div>
+    
+        <div class="view-box">
+   <div class="rainbow-text">Lượt Xem</div>
+    <img class="view-img"
+         src="https://visitor-badge.laobi.icu/badge?page_id=chapter11&left_text=&left_color=0000000000000"
+         alt="">
+</div>
+    
+    <div class="update">Cập nhật: 21:00   (22/6/2026)</div>
+
+    <div class="tip">Dùng ← → để chuyển chapter</div>
+
+    <div class="top-nav">
+        <a class="prev" onclick="chapTruoc()">← Chap Trước</a>
+        <a class="next" onclick="chapSau()">Chap Sau →</a>
+    </div>
+</div>
+
+<!-- ===== ẢNH ===== -->
+<img src="https://img.foxtruyen2.com/temp/22-06-2026/chap-time_1782135973-6a393ca5d8ae3.jpg">
+<img src="https://img.foxtruyen2.com/temp/22-06-2026/chap-time_1782135977-6a393ca973b1e.png">
+<img src="https://img.foxtruyen2.com/temp/22-06-2026/chap-time_1782135980-6a393cacabdc4.png">
+<img src="https://img.foxtruyen2.com/temp/22-06-2026/chap-time_1782135982-6a393cae9fe3b.png">
+<img src="https://img.foxtruyen2.com/temp/22-06-2026/chap-time_1782135988-6a393cb47b1f4.jpg">
+<img src="https://img.foxtruyen2.com/temp/22-06-2026/chap-time_1782135993-6a393cb92cb4e.jpg">
+<img src="https://img.foxtruyen2.com/temp/22-06-2026/chap-time_1782135998-6a393cbeb25a3.jpg">
+<img src="https://img.foxtruyen2.com/temp/22-06-2026/chap-time_1782136002-6a393cc2e739e.jpg">
+<img src="https://img.foxtruyen2.com/temp/22-06-2026/chap-time_1782136008-6a393cc8bbb3b.jpg">
+<img src="https://img.foxtruyen2.com/temp/22-06-2026/chap-time_1782136014-6a393cceda060.jpg">
+<img src="https://img.foxtruyen2.com/temp/22-06-2026/chap-time_1782136028-6a393cdc461fe.jpg">
+<img src="https://img.foxtruyen2.com/temp/22-06-2026/chap-time_1782136034-6a393ce2290c6.jpg">
+<img src="https://img.foxtruyen2.com/temp/22-06-2026/chap-time_1782136037-6a393ce5040a7.jpg">
+<img src="https://img.foxtruyen2.com/temp/22-06-2026/chap-time_1782136039-6a393ce742f8c.png">
+<img src="https://img.foxtruyen2.com/temp/22-06-2026/chap-time_1782136041-6a393ce920db4.png">
+<img src="https://img.foxtruyen2.com/temp/22-06-2026/chap-time_1782136044-6a393cecbf6e5.png">
+
+
+
+<!-- ===== BOTTOM BAR ===== -->
+<div class="bottom-bar" id="bar">
+    <a href="https://dichtruyendrop.github.io/DichTruyenDrop/?fbclid=IwT01FWAPttRRleHRuA2FlbQIxMABzcnRjBmFwcF9pZAwzNTA2ODU1MzE3MjgAAR5EtCu0G_W454YNT8TstVBUyWJFHVL00KZs3aVNSNjOtnmJsfaSmOHLTKSzlQ_aem_oULb1L8HsnSoU4P-I6anxQ">🏠</a>
+    <a onclick="chapTruoc()">⬅</a>
+
+    <div class="chapter-box">
+        Chapter 11
+    </div>
+
+    <a onclick="chapSau()">➡</a>
+</div>
+
+<script>
+const CHAP_HIEN_TAI = 11;
+
+/* lưu chap */
+localStorage.setItem("lastChap", CHAP_HIEN_TAI);
+
+/* điều hướng */
+function chapTruoc(){
+    localStorage.setItem("lastChap", CHAP_HIEN_TAI-1);
+    location.href="https://truyen102.com/truyen-tranh/magical-change-57922-chap-2.html";
+}
+function chapSau(){
+    localStorage.setItem("lastChap", CHAP_HIEN_TAI+1);
+    location.href="https://raw.githubusercontent.com/DichTruyenDrop/Gif/refs/heads/main/Hetchap.jpg";
+}
+function goStory(){
+    location.href="https://dichtruyendrop.github.io/Saikyou-no-Kensei-Bishoujo-Maid-ni-Tensei-Shi-Houki-de-Musou-Suru/";
+}
+
+/* scroll */
+window.addEventListener("scroll",()=>{
+    const bar=document.getElementById("bar");
+    const y=scrollY;
+    const max=document.body.scrollHeight-innerHeight;
+
+    if(y<80 || y>max-120) bar.classList.add("show");
+    else bar.classList.remove("show");
+
+    const btn=document.querySelector(".to-top");
+    if(y>400) btn.classList.add("show");
+    else btn.classList.remove("show");
+});
+
+function lenDau(){
+    window.scrollTo({top:0,behavior:"smooth"});
+}
+
+
+const fabMain = document.getElementById("fabMain");
+const fabMenu = document.querySelector(".fab-menu");
+const music = document.getElementById("bgMusic");
+const musicBtn = document.getElementById("musicBtn");
+
+let open = false;
+let playing = false;
+
+fabMain.onclick = () => {
+  open = !open;
+  fabMenu.classList.toggle("show");
+  fabMain.textContent = open ? "❌" : "⚙";
+};
+
+musicBtn.onclick = () => {
+  if(playing){
+    music.pause();
+    musicBtn.textContent = "🎵";
+  }else{
+    music.volume = 0.3;
+    music.play();
+    musicBtn.textContent = "⏸";
+  }
+  playing = !playing;
+};
+</script>
+
+</body>
+</html>
